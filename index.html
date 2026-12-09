@@ -679,7 +679,7 @@ function fdt(t){var d=new Date(t);return d.toLocaleDateString("en-US",{month:"sh
 function logHTML(l){var a=(l.lg||[]).slice(0,15);return a.length?a.map(function(e){return '<div class="lgr"><span>'+esc(fdt(e.t))+'</span> '+esc(e.x)+'</div>'}).join(""):'<p class="sub">No activity yet.</p>'}
 function extrasHTML(l){var ck=l.ck||{};
  return '<div class="card xc" data-s="i">'+(SY.role=="view"?"":'<div class="sub" style="margin:0 0 6px"><b>Quick log</b></div><div class="row"><button class="ghost keep" data-cl="Spoke with them">Spoke</button><button class="ghost keep" data-cl="No answer">No answer</button><button class="ghost keep" data-cl="Left voicemail">Voicemail</button></div><div class="row" style="margin-top:8px;margin-bottom:12px"><button class="ghost keep" id="xrp">'+(l.rp?"\u2713 Replied "+fd(l.rp)+" \u00b7 undo":"Customer replied")+'</button><button class="ghost keep" id="xvn">\uD83C\uDFA4 Voice note</button></div>')+
- '<div class="row"><button class="ghost keep" id="xcp">Copy lead info</button><button class="ghost keep" id="xsh">Share lead</button></div><div class="row" style="margin-top:8px"><button class="ghost keep" id="xpdf">Lead PDF</button></div><div class="row" style="margin-top:8px"><button class="ghost keep" id="xmsg">Send message</button></div><div class="row" style="margin-top:8px">'+(l.d?'<button class="ghost keep" id="xcal">Add to calendar</button>':'')+'</div>'+(l.ar?'<p class="sub">This lead is archived (hidden from the dashboard).</p>':'')+
+ '<div class="row"><button class="ghost keep" id="xcp">Copy lead info</button><button class="ghost keep" id="xsh">Share lead</button></div><div class="row" style="margin-top:8px"><button class="ghost keep" id="xpdf">Lead PDF</button></div><div class="row" style="margin-top:8px"><button class="ghost keep" id="xmsg">Send message</button></div>'+(SY.role=="view"?"":'<button class="big keep" id="xest" data-id="'+esc0(l.id)+'" style="width:100%;margin-top:10px">🧾 Create estimate'+(l.est&&l.est.tot?' · last '+estMoney(l.est.tot):'')+'</button>')+'<div class="row" style="margin-top:8px">'+(l.d?'<button class="ghost keep" id="xcal">Add to calendar</button>':'')+'</div>'+(l.ar?'<p class="sub">This lead is archived (hidden from the dashboard).</p>':'')+
  '<h3 style="margin:14px 0 4px">Activity</h3><div id="lgl">'+logHTML(l)+'</div></div>'}
 function bindExtras(l){
  Array.prototype.forEach.call(document.querySelectorAll("[data-cl]"),function(b){b.onclick=function(){var x=b.getAttribute("data-cl");l.lc=today();logAdd(l,"Call: "+x);if(x!="Spoke with them"){l.d=plusDays(2);l.fdn="";logAdd(l,"Next follow-up set to "+fd(l.d))}save();toast(x=="Spoke with them"?"Logged. Set the next follow-up date.":"Logged. Follow-up set for "+fd(l.d));detail(l)}});
@@ -758,11 +758,11 @@ function settingsAll(){
  '<div class="sh">Reminders</div><div class="scard">'+srow("Follow-up pop-up","Shows who to call when you open the app",tg("st_rm",lsg("it-rm")!="0"))+srow("Number on app icon","Count of follow-ups due",tg("st_bd",lsg("it-bd")!="0"))+srow("Backup reminder","Reminds you every 7 days",tg("st_bkr",lsg("it-bkr")!="0"))+srow("Daily reminder","A phone notification each morning with who to call",tg("st_dn",lsg("it-dn")=="1"&&window.Notification&&Notification.permission=="granted"))+(lsg("it-dn")=="1"?srow("Reminder time","",'<input class="keep" id="st_dnt" type="time" value="'+(lsg("it-dnt")||"08:00")+'" style="max-width:120px">'):"")+'</div>'+
  '<div class="sh">Leads</div><div class="scard">'+srow("What do you call them?","Example: Job / Jobs, or Service call / Service calls",'<span style="display:flex;gap:6px"><input class="keep" id="st_w1" value="'+esc0((CFG.w&&CFG.w.one)||"")+'" placeholder="Lead" style="max-width:110px"><input class="keep" id="st_w2" value="'+esc0((CFG.w&&CFG.w.many)||"")+'" placeholder="Leads" style="max-width:110px"></span>')+srow("Open app on","",sel("st_hm",NAVS.filter(function(n){return n[0]!="set"}).map(function(n){return[n[0],n[2]]}),hm))+srow("New leads start in","",sel("st_ds",S.map(function(x,i){return[x,COLT[i]]}),ds))+srow("My name (salesperson)","Filled in on new leads",'<input class="keep" id="st_sp" value="'+esc(sp)+'" placeholder="Your name" style="max-width:150px">')+'</div>'+
  
- stagesHTML()+brandHTML()+tplHTML()+'<div class="sh">Data</div><div class="scard"><button class="srow lnk keep" id="st_bk"><span>Download backup</span><i>↓</i></button><button class="srow lnk keep" id="st_xl"><span>Export to Excel</span><i>↓</i></button>'+(ro?'':'<label class="srow lnk"><span>Restore from backup file</span><i>↑</i><input id="st_rs" type="file" accept=".json,application/json" style="display:none"></label><button class="srow lnk dng" id="st_da"><span>Delete all my leads</span><i>›</i></button>')+'<div class="sub" id="st_m" style="padding:8px 0">Backup saves lead info (not attached photos/PDFs).</div></div>'+
+ stagesHTML()+brandHTML()+estSetHTML()+tplHTML()+'<div class="sh">Data</div><div class="scard"><button class="srow lnk keep" id="st_bk"><span>Download backup</span><i>↓</i></button><button class="srow lnk keep" id="st_xl"><span>Export to Excel</span><i>↓</i></button>'+(ro?'':'<label class="srow lnk"><span>Restore from backup file</span><i>↑</i><input id="st_rs" type="file" accept=".json,application/json" style="display:none"></label><button class="srow lnk dng" id="st_da"><span>Delete all my leads</span><i>›</i></button>')+'<div class="sub" id="st_m" style="padding:8px 0">Backup saves lead info (not attached photos/PDFs).</div></div>'+
  '<div class="sh">About</div><div class="scard">'+(inst?srow("Installed","This is running as an app",'<span class="ok2">✓</span>'):'<button class="srow lnk keep" id="st_in"><span>Install the app</span><i>›</i></button>')+'<button class="srow lnk keep" id="st_rf"><span>Refresh app (get latest version)</span><i>↻</i></button>'+srow("Version",APPV?"Sales":"",'<b>'+APPV+'</b>')+'</div>'+
  '<div class="sh">Help</div><div class="scard"><details class="hq"><summary>How do I add a worker?</summary><p>Sync & team → type their email → pick View or Edit → Add. They sign in with that email and see your leads.</p></details><details class="hq"><summary>How do I remove a worker?</summary><p>Sync & team → tap Remove next to their name, then tap again. They lose access right away.</p></details><details class="hq"><summary>The app looks old or something is missing</summary><p>Tap Refresh app above, then close the app completely and open it again.</p></details><details class="hq"><summary>Install on iPhone or iPad</summary><p>Open in Safari → tap Share → Add to Home Screen.</p></details></div>'+
  '</div>'}
-var SETSUB=null,SG=[["app","🎨","Appearance","Light, dark or auto",["Appearance"]],["rem","🔔","Reminders","Pop-up, icon number, backup",["Reminders"]],["led","📋","Names & stages","Rename leads and stages, add stages",["Leads","Light types","Pipeline stages"]],["co","🏢","My details & messages","Your details, message templates",["My details","Message templates"]],["dat","💾","Backup & data","Download, export, restore",["Data"]],["abt","ℹ️","App & help","Install, refresh, version, help",["About","Help"]]];
+var SETSUB=null,SG=[["app","🎨","Appearance","Light, dark or auto",["Appearance"]],["rem","🔔","Reminders","Pop-up, icon number, backup",["Reminders"]],["led","📋","Names & stages","Rename leads and stages, add stages",["Leads","Light types","Pipeline stages"]],["est","🧾","Estimates","Logo, look, prices, terms",["Estimates"]],["co","🏢","My details & messages","Your details, message templates",["My details","Message templates"]],["dat","💾","Backup & data","Download, export, restore",["Data"]],["abt","ℹ️","App & help","Install, refresh, version, help",["About","Help"]]];
 function settingsPage(){var h=settingsAll(),parts=h.replace(/<\/div>$/,"").split('<div class="sh">'),head=parts.shift().replace(/^<div class="sp">/,""),map={};
  parts.forEach(function(x){var t=x.slice(0,x.indexOf("</div>"));map[t]='<div class="sh">'+x});
  if(SETSUB){var g=SG.filter(function(x){return x[0]==SETSUB})[0];if(g)return '<div class="sp"><button class="back keep" id="ssb">\u2190 Settings</button><h2 style="margin:6px 0 4px">'+g[2]+'</h2>'+g[4].map(function(t){return map[t]||""}).join("")+'</div>'}
@@ -773,7 +773,7 @@ function bindExtra2(c){
  if($("ssb"))$("ssb").onclick=function(){SETSUB=null;drawContent();restoreScroll()};
  var b=function(id,fn){var e=$(id);if(e)e.onclick=fn},flip=function(id,k,invert){b(id,function(){var off=invert?lsg(k)!="1":lsg(k)=="0";lss(k,off?(invert?"1":"1"):"0");if(k=="it-arch")ARCH=lsg(k)=="1";drawContent()})};
  flip("st_rm","it-rm");flip("st_bd","it-bd");flip("st_bkr","it-bkr");
- bindStages();bindBrand();b("rt",routeGo);b("st_ar",function(){ARCH=!ARCH;lss("it-arch",ARCH?"1":"0");drawContent()});
+ bindStages();bindBrand();bindEstSet();b("rt",routeGo);b("st_ar",function(){ARCH=!ARCH;lss("it-arch",ARCH?"1":"0");drawContent()});
  if($("st_hm"))$("st_hm").onchange=function(){lss("it-home",this.value)};
  if($("st_ds"))$("st_ds").onchange=function(){lss("it-ds",this.value)};
  if($("st_sp"))$("st_sp").onchange=function(){lss("it-sp",this.value.trim())};
@@ -995,6 +995,150 @@ function wordHTML(h){if(!window.WORDON||typeof h!="string"||h.indexOf("<style")>
  if(d&&d.set)Object.defineProperty(P,"innerHTML",{get:d.get,set:function(v){d.set.call(this,this.tagName=="STYLE"||this.tagName=="SCRIPT"||this.tagName=="TEXTAREA"?v:wordHTML(v))},configurable:true});
  if(od&&od.set)Object.defineProperty(P,"outerHTML",{get:od.get,set:function(v){od.set.call(this,wordHTML(v))},configurable:true});
  var _t=toast;toast=function(m){return _t(window.WORDON?wordSwap(String(m)):m)}})();
+
+/* ===== Estimates: settings + estimate PDF from a job ===== */
+var EST_D={title:"Estimate",color:"#1d4ed8",addr:"",lic:"",qty:1,tax:0,dep:0,num:1,next:1001,sig:1,valid:30,terms:"Prices are good for the number of days shown above. Work starts after the estimate is signed. Any extra work will be quoted before it is done.",thanks:"Thank you for your business!",items:[]};
+function estGet(){var e=jget("it-est")||{};return Object.assign({},EST_D,e)}
+function estSet(e){try{localStorage.setItem("it-est",JSON.stringify(e))}catch(x){toast("Couldn't save")}}
+function estMoney(n){n=+n||0;return "$"+n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function estNum(v){return +String(v==null?"":v).replace(/[^0-9.\-]/g,"")||0}
+function estSetHTML(){var e=estGet(),b=brGet(),tg=function(k,on){return '<button class="keep estg'+(on?' on':'')+'" data-eg="'+k+'" style="min-width:64px;padding:8px 12px;border-radius:99px;border:1px solid #d1d5db;background:'+(on?'var(--ac,#1d4ed8)':'#fff')+';color:'+(on?'#fff':'#111')+';font-weight:600">'+(on?'On':'Off')+'</button>'},
+ row=function(lb,sm,ctl){return '<div class="srow"><span style="flex:1"><b style="font-weight:600">'+lb+'</b>'+(sm?'<br><small class="sub">'+sm+'</small>':'')+'</span>'+ctl+'</div>'},
+ inp=function(k,v,ph,t,w){return '<input class="keep" data-es="'+k+'" type="'+(t||"text")+'" value="'+esc0(v)+'" placeholder="'+esc0(ph||"")+'" style="max-width:'+(w||150)+'px">'};
+ return '<div class="sh">Estimates</div><div class="scard">'
+ +'<div class="srow" style="flex-wrap:wrap;gap:8px"><span style="flex:1 1 100%"><b style="font-weight:600">Company logo</b> <small class="sub">· top of every estimate</small></span>'+(b.logo?'<img src="'+b.logo+'" style="max-height:40px;max-width:100px;margin-right:6px">':'')+'<label class="ghost keep" style="padding:8px 12px;border-radius:10px;cursor:pointer">'+(b.logo?'Change':'Add')+'<input type="file" accept="image/*" id="es_logo" style="display:none"></label>'+(b.logo?'<button class="tmx keep" id="es_lx">Remove</button>':'')+'</div>'
+ +row("Company name","",'<input class="keep" data-esb="co" value="'+esc0(b.co)+'" placeholder="Your company" style="max-width:150px">')
+ +row("Phone","",'<input class="keep" data-esb="ph" type="tel" value="'+esc0(b.ph)+'" style="max-width:150px">')
+ +row("Email","",'<input class="keep" data-esb="em" type="email" value="'+esc0(b.em)+'" style="max-width:150px">')
+ +row("Website","",'<input class="keep" data-esb="web" value="'+esc0(b.web)+'" style="max-width:150px">')
+ +row("Company address","",inp("addr",e.addr,"Street, town"))
+ +row("License #","Leave empty to hide",inp("lic",e.lic,""))
+ +row("Name on the paper","Estimate, Quote, Proposal…",inp("title",e.title,"Estimate"))
+ +row("Color","For the title and table",'<input class="keep" data-es="color" type="color" value="'+esc0(e.color)+'" style="width:56px;height:38px;padding:2px;border-radius:8px">')
+ +row("Quantity & unit price","Off = just a price per line",tg("qty",e.qty))
+ +row("Tax %","0 = no tax line",inp("tax",e.tax,"0","number",80))
+ +row("Deposit %","0 = no deposit line",inp("dep",e.dep,"0","number",80))
+ +row("Estimate number","Counts up by itself",tg("num",e.num))
+ +(e.num?row("Next number","",inp("next",e.next,"1001","number",90)):"")
+ +row("Signature line","Customer signs and dates",tg("sig",e.sig))
+ +row("Good for (days)","0 = don't show",inp("valid",e.valid,"30","number",80))
+ +'<div class="srow" style="display:block"><b style="font-weight:600">Notes / terms</b><br><small class="sub">Printed at the bottom. You can change it on each estimate.</small><textarea class="keep" data-es="terms" rows="4" style="width:100%;margin-top:6px">'+esc0(e.terms)+'</textarea></div>'
+ +row("Thank-you line","",inp("thanks",e.thanks,"Thank you!","text",170))
+ +'<div class="srow" style="display:block"><b style="font-weight:600">My price list</b><br><small class="sub">Items you use a lot. Add them to an estimate with one tap.</small>'
+ +e.items.map(function(it,i){return '<div style="display:flex;gap:6px;margin-top:6px"><input class="keep" data-ei="'+i+'" data-ek="n" value="'+esc0(it.n)+'" placeholder="Item" style="flex:1;max-width:none"><input class="keep" data-ei="'+i+'" data-ek="p" type="number" inputmode="decimal" value="'+esc0(it.p)+'" placeholder="Price" style="width:90px"><button class="tmx keep" data-eix="'+i+'">✕</button></div>'}).join("")
+ +'<button class="ghost keep" id="es_ia" style="margin-top:8px;width:100%">+ Add item</button></div>'
+ +'<button class="srow lnk keep" id="es_pv"><span>See a sample estimate</span><i>›</i></button>'
+ +'<div class="sub" style="padding:6px 0 10px">To make one: open a job and tap <b>Create estimate</b>.</div></div>'}
+function bindEstSet(){if(!$("es_ia"))return;
+ Array.prototype.forEach.call(document.querySelectorAll("[data-es]"),function(el){el.onchange=function(){var e=estGet(),k=el.getAttribute("data-es"),v=el.value;if(["tax","dep","next","valid"].indexOf(k)>=0)v=estNum(v);e[k]=v;estSet(e);toast("Saved")}});
+ Array.prototype.forEach.call(document.querySelectorAll("[data-esb]"),function(el){el.onchange=function(){var b=brGet();b[el.getAttribute("data-esb")]=el.value.trim();brSet(b);toast("Saved")}});
+ Array.prototype.forEach.call(document.querySelectorAll("[data-eg]"),function(el){el.onclick=function(){var e=estGet(),k=el.getAttribute("data-eg");e[k]=e[k]?0:1;estSet(e);drawContent()}});
+ Array.prototype.forEach.call(document.querySelectorAll("[data-ei]"),function(el){el.onchange=function(){var e=estGet(),i=+el.getAttribute("data-ei"),k=el.getAttribute("data-ek");if(!e.items[i])return;e.items[i][k]=k=="p"?estNum(el.value):el.value.trim();estSet(e);toast("Saved")}});
+ Array.prototype.forEach.call(document.querySelectorAll("[data-eix]"),function(el){el.onclick=function(){var e=estGet();e.items.splice(+el.getAttribute("data-eix"),1);estSet(e);drawContent()}});
+ $("es_ia").onclick=function(){var e=estGet();e.items.push({n:"",p:""});estSet(e);drawContent()};
+ if($("es_logo"))$("es_logo").onchange=function(){var f=this.files[0];if(!f)return;var im=new Image(),u=URL.createObjectURL(f);im.onload=function(){var k=Math.min(1,600/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);var b=brGet();b.logo=c.toDataURL("image/png");brSet(b);drawContent()};im.onerror=function(){toast("Couldn't open that picture")};im.src=u};
+ if($("es_lx"))$("es_lx").onclick=function(){var b=brGet();b.logo="";brSet(b);drawContent()};
+ if($("es_pv"))$("es_pv").onclick=function(){var d={n:"John Smith",c:"Sample Customer",ad:"12 Main St\nTown, NY 10950",p:"(555) 123-4567",e:"john@example.com",no:estGet().num?String(estGet().next):"",d:today(),job:"Sample job",items:[{n:"Service call",q:1,p:95},{n:"Replace kitchen faucet (parts and labor)",q:1,p:340},{n:"Shut-off valve",q:2,p:28.5}],terms:estGet().terms,tax:estGet().tax,dep:estGet().dep};estBuild(d,function(by){pdfView(URL.createObjectURL(new Blob([by],{type:"application/pdf"})),"Sample "+estGet().title+".pdf")})}}
+
+/* totals */
+function estTotals(d){var sub=0;(d.items||[]).forEach(function(it){sub+=estNum(it.q||1)*estNum(it.p)});sub=Math.round(sub*100)/100;var tax=Math.round(sub*estNum(d.tax))/100,tot=Math.round((sub+tax)*100)/100,dep=Math.round(tot*estNum(d.dep))/100;return{sub:sub,tax:tax,tot:tot,dep:dep}}
+
+/* PDF drawing (letter size, 150 dpi) */
+var EW=1275,EH=1650,EF='"Helvetica Neue",Helvetica,Arial,sans-serif';
+function estCanvas(){var c=document.createElement("canvas");c.width=EW;c.height=EH;var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,EW,EH);x.textBaseline="alphabetic";return{c:c,x:x}}
+function estWrap(x,t,w,sz,wt){x.font=(wt||"400")+" "+sz+"px "+EF;var out=[];String(t==null?"":t).split("\n").forEach(function(par){var ws=par.split(/\s+/),cur="";ws.forEach(function(s){var tt=cur?cur+" "+s:s;if(x.measureText(tt).width>w&&cur){out.push(cur);cur=s}else cur=tt});out.push(cur)});return out}
+function estT(x,t,a,b,sz,wt,col,al){x.font=(wt||"400")+" "+sz+"px "+EF;x.fillStyle=col||"#222";x.textAlign=al||"left";x.fillText(String(t==null?"":t),a,b);x.textAlign="left"}
+function estBuild(d,cb){var e=estGet(),b=brGet(),col=e.color||"#1d4ed8",T=estTotals(d),M=80,R=EW-M;
+ var go=function(logo){var pages=[],P,x,y,pg=0;
+  function header(first){P=estCanvas();x=P.x;pages.push(P.c);pg++;x.fillStyle=col;x.fillRect(0,0,EW,14);
+   if(!first){estT(x,(b.co||"")+"  ·  "+e.title+(d.no?" #"+d.no:"")+" (continued)",M,70,22,"600","#6b7280");y=110;return}
+   var lh=0;if(logo){var s=Math.min(380/logo.width,150/logo.height);x.drawImage(logo,M,50,logo.width*s,logo.height*s);lh=logo.height*s}
+   var cy=logo?50+lh+42:90;if(b.co){estT(x,b.co,M,cy,logo?28:38,"700","#111");cy+=logo?34:44}
+   [e.addr,[b.ph,b.em].filter(Boolean).join("  ·  "),b.web,e.lic?"License # "+e.lic:""].filter(Boolean).forEach(function(t){estT(x,t,M,cy,21,"400","#4b5563");cy+=29});
+   estT(x,(e.title||"Estimate").toUpperCase(),R,100,58,"800",col,"right");var ry=148;
+   var meta=[];if(d.no)meta.push([(e.title||"Estimate")+" #",d.no]);meta.push(["Date",ppDate(d.d)]);if(+e.valid>0){var vd=new Date((d.d||today())+"T00:00:00");vd.setDate(vd.getDate()+(+e.valid));meta.push(["Good until",ppDate(vd.toISOString().slice(0,10))])}
+   meta.forEach(function(m){estT(x,m[0],R-190,ry,21,"400","#6b7280","right");estT(x,m[1],R,ry,21,"700","#111","right");ry+=31});
+   y=Math.max(cy,ry)+30;
+   /* customer + job */
+   var bw=(R-M-30)/2,bx2=M+bw+30,cl=[d.n,d.n&&d.c?d.c:(!d.n?d.c:""),d.ad,d.p,d.e].filter(Boolean).join("\n"),L1=estWrap(x,cl,bw-48,22),L2=d.job?estWrap(x,d.job,bw-48,22):[],bh=74+Math.max(L1.length,L2.length||1)*31;
+   [[M,"PREPARED FOR",L1],[bx2,"JOB",L2]].forEach(function(c,i){if(i==1&&!L2.length)return;ppRR(x,c[0],y,bw,bh,16,"#f4f6f8");estT(x,c[1],c[0]+24,y+40,18,"700",col);var yy=y+76;c[2].forEach(function(t,j){estT(x,t,c[0]+24,yy,22,j==0&&i==0?"700":"400","#111");yy+=31})});
+   y+=bh+40}
+  function thead(){x.fillStyle=col;ppRR(x,M,y,R-M,54,10,col);estT(x,"Description",M+20,y+35,20,"700","#fff");if(e.qty){estT(x,"Qty",R-370,y+35,20,"700","#fff","right");estT(x,"Price",R-200,y+35,20,"700","#fff","right")}estT(x,"Amount",R-20,y+35,20,"700","#fff","right");y+=54}
+  header(true);thead();
+  var dw=e.qty?R-M-470:R-M-260;
+  (d.items||[]).forEach(function(it,i){var L=estWrap(x,it.n||"",dw,22),h=Math.max(1,L.length)*31+26;if(y+h>EH-170){header(false);thead()}
+   if(i%2)ppRR(x,M,y,R-M,h,0,"#f9fafb");var yy=y+38;L.forEach(function(t){estT(x,t,M+20,yy,22,"400","#111");yy+=31});
+   var q=estNum(it.q||1),p=estNum(it.p);if(e.qty){estT(x,String(q),R-370,y+38,22,"400","#111","right");estT(x,estMoney(p),R-200,y+38,22,"400","#111","right")}estT(x,estMoney(q*p),R-20,y+38,22,"600","#111","right");
+   y+=h;x.fillStyle="#e5e7eb";x.fillRect(M,y-1,R-M,1)});
+  if(!(d.items||[]).length){estT(x,"(No lines yet)",M+20,y+40,22,"400","#9ca3af");y+=60}
+  /* totals */
+  var rows=[["Subtotal",estMoney(T.sub)]];if(estNum(d.tax))rows.push(["Tax ("+estNum(d.tax)+"%)",estMoney(T.tax)]);
+  var need=rows.length*40+90+(estNum(d.dep)?50:0);if(y+need>EH-140){header(false)}
+  y+=30;rows.forEach(function(r){estT(x,r[0],R-260,y+10,22,"400","#4b5563","right");estT(x,r[1],R-20,y+10,22,"600","#111","right");y+=40});
+  ppRR(x,R-480,y-6,480,70,12,col);estT(x,"TOTAL",R-450,y+40,26,"800","#fff");estT(x,estMoney(T.tot),R-24,y+42,34,"800","#fff","right");y+=90;
+  if(estNum(d.dep)){estT(x,"Deposit to start ("+estNum(d.dep)+"%)",R-260,y+8,22,"400","#4b5563","right");estT(x,estMoney(T.dep),R-20,y+8,22,"700","#111","right");y+=50}
+  /* notes */
+  if(d.terms&&d.terms.trim()){var NL=estWrap(x,d.terms.trim(),R-M-40,20);if(y+60+NL.length*28>EH-(e.sig?260:140)){header(false)}y+=20;estT(x,"Notes & terms",M,y,22,"700",col);y+=36;NL.forEach(function(t){estT(x,t,M,y,20,"400","#374151");y+=28});y+=10}
+  /* signature */
+  if(e.sig){if(y+170>EH-110)header(false);var sy=y+90;if(d.sig&&d.sigImg){var w=Math.min(300,d.sigImg.width*.6),h=w*d.sigImg.height/d.sigImg.width;x.drawImage(d.sigImg,M+10,sy-h-6,w,h)}
+   x.fillStyle="#9ca3af";x.fillRect(M,sy,560,2);x.fillRect(M+640,sy,R-M-640,2);estT(x,"Customer signature",M,sy+30,19,"400","#6b7280");estT(x,"Date",M+640,sy+30,19,"400","#6b7280");
+   estT(x,"By signing, I accept this "+(e.title||"estimate").toLowerCase()+" and its terms.",M,sy+62,18,"400","#9ca3af")}
+  /* footers */
+  pages.forEach(function(c,i){var g=c.getContext("2d");g.fillStyle="#e5e7eb";g.fillRect(M,EH-100,R-M,1.5);estT(g,e.thanks||"",M,EH-60,20,"600",col);estT(g,[b.co,b.ph,b.em].filter(Boolean).join("  ·  ")+(pages.length>1?"     Page "+(i+1)+" of "+pages.length:""),R,EH-60,18,"400","#6b7280","right")});
+  var js=pages.map(function(c){var u=c.toDataURL("image/jpeg",.92),s=atob(u.slice(u.indexOf(",")+1)),a=new Uint8Array(s.length);for(var i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return{bytes:a,w:c.width,h:c.height}});
+  cb(estPdfJ(js))};
+ if(b.logo){var im=new Image();im.onload=function(){go(im)};im.onerror=function(){go(null)};im.src=b.logo}else go(null)}
+function estPdfJ(js){var parts=[],off=[],len=0,add=function(v){var b=typeof v=="string"?pdfBytes(v):v;parts.push(b);len+=b.length},n=js.length,PW=612,PH=792;
+ add("%PDF-1.4\n");off[1]=len;add("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+ var kids=[];for(var i=0;i<n;i++)kids.push((3+i*3)+" 0 R");off[2]=len;add("2 0 obj\n<< /Type /Pages /Kids ["+kids.join(" ")+"] /Count "+n+" >>\nendobj\n");
+ js.forEach(function(j,i){var p=3+i*3,st="q "+PW+" 0 0 "+PH+" 0 0 cm /Im Do Q";
+  off[p]=len;add(p+" 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+PW+" "+PH+"] /Resources << /XObject << /Im "+(p+2)+" 0 R >> >> /Contents "+(p+1)+" 0 R >>\nendobj\n");
+  off[p+1]=len;add((p+1)+" 0 obj\n<< /Length "+st.length+" >>\nstream\n"+st+"\nendstream\nendobj\n");
+  off[p+2]=len;add((p+2)+" 0 obj\n<< /Type /XObject /Subtype /Image /Width "+j.w+" /Height "+j.h+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+j.bytes.length+" >>\nstream\n");add(j.bytes);add("\nendstream\nendobj\n")});
+ var total=3+n*3,xr=len;add("xref\n0 "+total+"\n0000000000 65535 f \n");for(var k=1;k<total;k++)add(("0000000000"+off[k]).slice(-10)+" 00000 n \n");
+ add("trailer\n<< /Size "+total+" /Root 1 0 R >>\nstartxref\n"+xr+"\n%%EOF");var out=new Uint8Array(len),pos=0;parts.forEach(function(b){out.set(b,pos);pos+=b.length});return out}
+
+/* estimate screen on a job */
+function estOpen(l){var old=document.getElementById("esm");if(old)old.remove();var e=estGet(),prev=l.est||{};
+ var d={n:l.n||"",c:l.c||"",ad:fullAddr(l,"\n"),p:l.p||"",e:l.e||"",no:prev.no||(e.num?String(e.next):""),d:today(),job:prev.job||"",items:(prev.items||[]).map(function(x){return{n:x.n,q:x.q,p:x.p}}),terms:prev.terms!=null?prev.terms:e.terms,tax:prev.tax!=null?prev.tax:e.tax,dep:prev.dep!=null?prev.dep:e.dep};
+ if(!d.items.length)d.items.push({n:"",q:1,p:""});
+ var m=document.createElement("div");m.id="esm";m.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99998;display:flex;align-items:flex-end;justify-content:center";
+ var f=function(id,lb,v,t){return '<label class="fld"><span>'+lb+'</span><input id="'+id+'" type="'+(t||"text")+'" value="'+esc(v)+'"></label>'};
+ m.innerHTML='<div class="sgc" style="max-height:92dvh;overflow:auto"><h2 style="margin:0 0 2px">'+esc0(e.title||"Estimate")+'</h2><div class="sub" style="margin-bottom:8px">Add the work and prices, then send it.</div>'
+  +'<div>'+f("es_no",(e.title||"Estimate")+" #",d.no)+f("es_d","Date",d.d,"date")+'</div>'
+  +'<label class="fld"><span>What is the job?</span><input id="es_job" value="'+esc(d.job)+'" placeholder="Example: Replace water heater"></label>'
+  +'<div class="sub" style="margin:10px 0 4px"><b>Work &amp; prices</b></div><div id="es_rows"></div>'
+  +'<div class="row" style="margin-top:6px"><button class="ghost keep" id="es_add" style="flex:1">+ Add line</button>'+(e.items.filter(function(x){return x.n}).length?'<select id="es_pick" class="keep" style="flex:1"><option value="">+ From my price list</option>'+e.items.map(function(it,i){return it.n?'<option value="'+i+'">'+esc0(it.n)+(it.p!==""?' · '+estMoney(it.p):'')+'</option>':''}).join("")+'</select>':'')+'</div>'
+  +'<div style="margin-top:8px">'+f("es_tax","Tax %",d.tax,"number")+f("es_dep","Deposit %",d.dep,"number")+'</div>'
+  +'<div id="es_tot" class="card" style="margin:8px 0;padding:10px 12px"></div>'
+  +'<details style="margin:6px 0"><summary class="sub" style="cursor:pointer"><b>Customer info</b> (from the job)</summary>'+f("es_n","Name",d.n)+f("es_c","Company",d.c)+'<label class="fld"><span>Address</span><textarea id="es_ad" rows="2">'+esc(d.ad)+'</textarea></label>'+f("es_p","Phone",d.p,"tel")+f("es_e","Email",d.e,"email")+'</details>'
+  +'<label class="fld"><span>Notes / terms</span><textarea id="es_tm" rows="3">'+esc(d.terms)+'</textarea></label>'
+  +'<button class="big keep" id="es_s" style="margin-top:8px;width:100%">Create PDF &amp; send…</button><div class="row" style="margin-top:8px"><button class="ghost keep" id="es_v" style="flex:1">Preview</button><button class="ghost keep" id="es_f" style="flex:1">Save to Files</button></div><button class="ghost keep" id="es_x" style="margin-top:8px;width:100%">Close</button><div class="smsg ok" id="es_m"></div><div class="sub" style="margin-top:6px">Logo, colors and what shows on the paper: Settings → Estimates.</div></div>';
+ document.body.appendChild(m);var g=function(i){return document.getElementById(i)},msg=function(t,bad){g("es_m").className="smsg "+(bad?"bad":"ok");g("es_m").textContent=t};
+ function rows(){g("es_rows").innerHTML=d.items.map(function(it,i){return '<div style="border:1px solid #e5e7eb;border-radius:12px;padding:8px;margin-bottom:6px"><textarea class="keep" data-er="'+i+'" data-ek="n" rows="1" placeholder="Work / item" style="width:100%;resize:vertical">'+esc(it.n)+'</textarea><div style="display:flex;gap:6px;margin-top:6px;align-items:center">'+(e.qty?'<input class="keep" data-er="'+i+'" data-ek="q" type="number" inputmode="decimal" value="'+esc(it.q==null?1:it.q)+'" placeholder="Qty" style="width:70px">':'')+'<input class="keep" data-er="'+i+'" data-ek="p" type="number" inputmode="decimal" value="'+esc(it.p)+'" placeholder="'+(e.qty?'Price each':'Price')+'" style="flex:1"><button class="tmx keep" data-erx="'+i+'">✕</button></div></div>'}).join("");
+  Array.prototype.forEach.call(g("es_rows").querySelectorAll("[data-er]"),function(el){el.oninput=function(){var i=+el.getAttribute("data-er"),k=el.getAttribute("data-ek");d.items[i][k]=el.value;tot()}});
+  Array.prototype.forEach.call(g("es_rows").querySelectorAll("[data-erx]"),function(el){el.onclick=function(){d.items.splice(+el.getAttribute("data-erx"),1);rows();tot()}})}
+ function tot(){d.tax=g("es_tax").value;d.dep=g("es_dep").value;var T=estTotals(d),r=function(a,b,big){return '<div style="display:flex;justify-content:space-between;'+(big?'font-size:20px;font-weight:800;margin-top:4px':'')+'"><span>'+a+'</span><span>'+b+'</span></div>'};
+  g("es_tot").innerHTML=r("Subtotal",estMoney(T.sub))+(estNum(d.tax)?r("Tax",estMoney(T.tax)):"")+r("Total",estMoney(T.tot),1)+(estNum(d.dep)?r("Deposit",estMoney(T.dep)):"")}
+ rows();tot();
+ g("es_add").onclick=function(){d.items.push({n:"",q:1,p:""});rows();tot();var t=g("es_rows").querySelectorAll("textarea");if(t.length)t[t.length-1].focus()};
+ if(g("es_pick"))g("es_pick").onchange=function(){var it=e.items[+this.value];if(it){if(d.items.length==1&&!d.items[0].n&&!d.items[0].p)d.items=[];d.items.push({n:it.n,q:1,p:it.p})}this.value="";rows();tot()};
+ g("es_tax").oninput=tot;g("es_dep").oninput=tot;g("es_x").onclick=function(){m.remove()};
+ function read(){d.no=g("es_no").value.trim();d.d=g("es_d").value||today();d.job=g("es_job").value.trim();d.n=g("es_n").value.trim();d.c=g("es_c").value.trim();d.ad=g("es_ad").value.trim();d.p=g("es_p").value.trim();d.e=g("es_e").value.trim();d.terms=g("es_tm").value;d.tax=g("es_tax").value;d.dep=g("es_dep").value;
+  d.items=d.items.filter(function(it){return String(it.n||"").trim()||estNum(it.p)});var T=estTotals(d);
+  l.est={no:d.no,job:d.job,items:d.items,terms:d.terms,tax:estNum(d.tax),dep:estNum(d.dep),tot:T.tot,u:Date.now()};if(T.tot)l.pv=String(T.tot);
+  if(d.no&&e.num&&String(estNum(d.no))==d.no&&estNum(d.no)>=estNum(e.next)){var e2=estGet();e2.next=estNum(d.no)+1;estSet(e2)}
+  save();return d}
+ function nm(){var n=(e.title||"Estimate")+(d.no?" "+d.no:"")+" - "+(d.c||d.n||ttl(l))+" - "+d.d;return n.replace(/[^\w .\-]+/g," ").replace(/\s+/g," ").trim()+".pdf"}
+ function make(cb){read();if(!d.items.length){msg("Add at least one line with a price.",1);rows();return}msg("Creating…");setTimeout(function(){estBuild(d,function(by){cb(by)})},30)}
+ g("es_v").onclick=function(){make(function(by){m.remove();pdfView(URL.createObjectURL(new Blob([by],{type:"application/pdf"})),nm())})};
+ g("es_f").onclick=function(){make(function(by){attachPdf(l,by,nm(),function(){logAdd(l,(e.title||"Estimate")+" created · "+estMoney(estTotals(d).tot));save();msg("Saved in the Files tab ✓")})})};
+ g("es_s").onclick=function(){make(function(by){var name=nm();attachPdf(l,by,name,function(){logAdd(l,(e.title||"Estimate")+" sent · "+estMoney(estTotals(d).tot));save();
+  var fl=new File([by],name,{type:"application/pdf"}),sub=(e.title||"Estimate")+(d.no?" #"+d.no:"")+(brGet().co?" from "+brGet().co:""),body="Hi"+(d.n?" "+d.n.split(" ")[0]:"")+", attached is your "+(e.title||"estimate").toLowerCase()+(d.job?" for "+d.job:"")+". Total: "+estMoney(estTotals(d).tot)+". Let me know if you have any questions.";
+  if(navigator.canShare&&navigator.canShare({files:[fl]})){navigator.share({files:[fl],title:sub,text:body}).then(function(){m.remove();dtab="f";detail(l)}).catch(function(){msg("Saved in Files. Sharing was cancelled.")})}
+  else{var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([by],{type:"application/pdf"}));a.download=name;document.body.appendChild(a);a.click();a.remove();msg("PDF downloaded and saved in Files.");if(d.e)setTimeout(function(){location.href="mailto:"+encodeURIComponent(d.e)+"?subject="+encodeURIComponent(sub)+"&body="+encodeURIComponent(body)},600)}})})}}
+document.addEventListener("click",function(ev){var b=ev.target.closest&&ev.target.closest("#xest");if(!b)return;var l=find(b.getAttribute("data-id"));if(l)estOpen(l)},true);
+
 /* ===== quick stage change ===== */
 function stagePick(l){var old=document.getElementById("spm");if(old)old.remove();var m=document.createElement("div");m.id="spm";m.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:99998;display:flex;align-items:flex-end;justify-content:center;padding:12px";
  m.innerHTML='<div class="card g" style="max-width:440px;width:100%;margin:0 0 8px;padding:16px;max-height:88dvh;overflow:auto"><h2 style="margin:0 0 2px">Move to stage</h2><div class="sub" style="margin-bottom:10px">'+esc(ttl(l))+'</div>'+S.map(function(x,i){return '<button class="ghost keep spo'+(x==l.s?' on':'')+'" data-sx="'+i+'">'+(x==l.s?'\u2713 ':'')+esc(SN(x))+'</button>'}).join("")+'<button class="ghost keep" id="sp_x" style="width:100%;margin-top:6px">Cancel</button></div>';
